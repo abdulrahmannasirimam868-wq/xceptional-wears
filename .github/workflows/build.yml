@@ -1,0 +1,29 @@
+name: Build Xceptional Wears
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Create Flutter project shell
+        run: flutter create --project-name xceptional_wears --platforms=android,web build_app
+      - name: Copy our code and logo
+        run: |
+          cp -r lib build_app/
+          cp pubspec.yaml build_app/pubspec.yaml
+          mkdir -p build_app/assets/images
+          cp IMG-20261218-WA0000.jpg build_app/assets/images/logo.jpg
+      - name: Build APK
+        working-directory: build_app
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xceptional-wears-apk
+          path: build_app/build/app/outputs/flutter-apk/app-release.apk
