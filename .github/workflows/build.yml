@@ -2,6 +2,8 @@ name: Build Xceptional Wears
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,7 +25,9 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
         with:
-          name: xceptional-wears-apk
-          path: build_app/build/app/outputs/flutter-apk/app-release.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: Xceptional Wears build ${{ github.run_number }}
+          files: build_app/build/app/outputs/flutter-apk/app-release.apk
